@@ -900,8 +900,6 @@ V.hoje = () => {
   const k = iso(today), h = new Date().getHours();
   const sem = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'][today.getDay()];
   setHead(h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite', `${sem}, ${today.getDate()} de ${MESES[today.getMonth()]}`, null);
-  const evs = (get(['ev', ym(today)])[k] || []).slice().sort((a, b) => (a.h || '99').localeCompare(b.h || '99'));
-  const agenda = evs.length ? evs.map(e => `<div class="ev"><span class="tag t${e.c}">${e.c}</span><span>${e.h ? `<b class="hr">${esc(e.h)}</b> ` : ''}${esc(e.t)}</span></div>`).join('') : '<p class="empty">Nada marcado para hoje.</p>';
   const wk = iso(monday(today)), sw = get(['sem', wk]);
   const prios = [0,1,2].filter(i => (sw['p' + i] || '').trim()).map(i => `<div class="chk"><input type="checkbox" aria-label="Feito" data-k="sem|${wk}|pc${i}"><span class="ptx">${esc(sw['p' + i])}</span></div>`).join('');
   const camps = (D.camps || []).flatMap(c => c.fases.map((f, i) => ({ c, f, i }))).filter(x => x.f.de && x.f.de <= k && (x.f.ate || x.f.de) >= k);
@@ -909,12 +907,8 @@ V.hoje = () => {
       ${f.acoes.map((a, j) => `<div class="chk ${a.ok ? 'done' : ''}"><input type="checkbox" aria-label="Feito" data-caok="${c.id}|${i}|${j}" ${a.ok ? 'checked' : ''}><span class="ptx">${esc(a.t)}</span></div>`).join('') || '<p class="hint">Sem ações nesta fase.</p>'}</div>`).join('');
   const vm = vendasMes(ym(today)), vh = vm.filter(v => v.data === k).reduce((a, v) => a + (+v.valor || 0), 0), vt = vm.reduce((a, v) => a + (+v.valor || 0), 0);
   const meta = parseFloat(get(['vendas', ym(today)]).meta) || 0;
-  return `<div class="card"><div class="hh"><h3>Agenda de hoje</h3><a href="#mes" id="goday">+ Adicionar</a></div>${agenda}</div>
+  return `<div class="card"><h3>Agenda de hoje</h3>${evLista(k, 'Nada marcado para hoje.')}${evForm(k)}</div>
     ${hojeCard()}
-    <div class="card"><h3>Meu plano de hoje</h3>
-      <div class="area"><span class="tag tP">P</span>${ta(`dia|${k}|P`, 'Pessoal', 2)}</div>
-      <div class="area"><span class="tag tF">F</span>${ta(`dia|${k}|F`, 'Filhos', 2)}</div>
-      <div class="area"><span class="tag tN">N</span>${ta(`dia|${k}|N`, 'Negócio', 2)}</div></div>
     <div class="card"><h3>Gratidão</h3>${grataDia(k)}</div>
     ${cardapioHoje()}
     <div class="card"><div class="hh"><h3>Prioridades da semana</h3><a href="#semana">Ver semana</a></div>${prios || '<p class="hint">Defina suas 3 prioridades na aba Semana.</p>'}</div>
