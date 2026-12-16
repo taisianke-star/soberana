@@ -169,7 +169,7 @@ nav.tabs a.on{color:var(--bordo2);font-weight:600}
 .day .body{padding:0 14px 14px;display:grid;gap:8px}
 .area{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:start}
 .tag{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;margin-top:6px}
-.tP{background:var(--p)}.tF{background:var(--f)}.tN{background:var(--n)}
+.tP{background:var(--p)}.tF{background:var(--f)}.tN{background:var(--n)}.tC{background:#5f7a5a}
 .area textarea{min-height:44px}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
 .cal .h{font-size:11px;font-weight:600;color:var(--soft);padding:4px 0}
@@ -378,7 +378,7 @@ const ta = (k, ph = '', rows = 3) => `<textarea data-k="${k}" rows="${rows}" pla
 const inp = (k, ph = '', type = 'text', re = false) => `<input class="t" data-k="${k}" type="${type}" placeholder="${esc(ph)}" ${re ? 'data-re="1"' : ''} ${type === 'number' ? 'inputmode="decimal"' : ''}>`;
 
 /* ---------- compromissos (os mesmos na semana, no mês e no hoje) ---------- */
-const AREA = { P: 'Pessoal', F: 'Filhos', N: 'Negócio' };
+const AREA = { P: 'Pessoal', F: 'Filhos', N: 'Negócio', C: 'Casa' };
 const evsDe = k => (get(['ev', k.slice(0, 7)])[k] || []);
 function gcalLink(k, e) {
   const d = k.replace(/-/g, '');
@@ -398,7 +398,7 @@ const evLista = (k, vazio = 'Nada marcado neste dia.') => {
   const L = evsDe(k);
   return L.length ? L.map((e, i) => `<div class="ev"><span class="tag t${e.c}">${e.c}</span><span>${e.h ? `<b class="hr">${esc(e.h)}</b> ` : ''}${esc(e.t)}<a class="gc" href="${esc(gcalLink(k, e))}" target="_blank" rel="noopener">Levar pro Google Agenda</a></span><button class="x" data-edel="${k}|${i}" aria-label="Apagar">×</button></div>`).join('') : `<div class="empty">${vazio}</div>`;
 };
-const evForm = k => `<form class="add evadd" data-day="${k}"><input class="t et" name="t" placeholder="Consulta, prova, reunião…" required><input class="t hrin" name="h" type="time" aria-label="Horário (opcional)"><select name="c" aria-label="Área"><option value="P">P</option><option value="F">F</option><option value="N">N</option></select><button class="btn">Ok</button></form>`;
+const evForm = k => `<form class="add evadd" data-day="${k}"><input class="t et" name="t" placeholder="Consulta, prova, reunião…" required><input class="t hrin" name="h" type="time" aria-label="Horário (opcional)"><select name="c" aria-label="Área"><option value="P">P</option><option value="F">F</option><option value="N">N</option><option value="C">C</option></select><button class="btn">Ok</button></form>`;
 const planoDia = k => `<div class="area"><span class="tag tP">P</span>${ta(`dia|${k}|P`, 'Pessoal', 2)}</div>
         <div class="area"><span class="tag tF">F</span>${ta(`dia|${k}|F`, 'Filhos', 2)}</div>
         <div class="area"><span class="tag tN">N</span>${ta(`dia|${k}|N`, 'Negócio', 2)}</div>`;
@@ -443,7 +443,7 @@ V.mes = () => {
   const sd = new Date(selDay + 'T12:00');
   const inMonth = ym(sd) === m;
   return `<div class="card"><div class="cal" id="cal">${cells}</div>
-    <div class="legend"><span><b class="tP"></b>Pessoal</span><span><b class="tF"></b>Filhos</span><span><b class="tN"></b>Negócio</span></div></div>
+    <div class="legend"><span><b class="tP"></b>Pessoal</span><span><b class="tF"></b>Filhos</span><span><b class="tN"></b>Negócio</span><span><b class="tC"></b>Casa</span></div></div>
     ${inMonth ? `<div class="card"><h3>${sd.getDate()} de ${MESES[sd.getMonth()]}</h3>${evLista(selDay)}${evForm(selDay)}
       <details class="plano" ${['P','F','N'].some(a => ((D.dia || {})[selDay] || {})[a]) ? 'open' : ''}><summary>Plano do dia (o mesmo da semana)</summary><div class="body">${planoDia(selDay)}${grataDia(selDay)}</div></details></div>` : ''}
     <div class="card"><h3>Não posso esquecer</h3>${ta(`mes|${m}|nao`, 'Lembretes do mês…', 4)}</div>`;
