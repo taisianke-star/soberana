@@ -249,6 +249,28 @@ nav.tabs a.on{color:var(--bordo2);font-weight:600}
 .fin small{color:var(--soft);display:block;font-size:12px}
 .fadd{display:grid;gap:8px;margin-top:12px}
 .empty{color:var(--soft);font-size:14px;text-align:center;padding:10px}
+.tl{position:relative;margin-top:6px}
+.tl::before{content:"";position:absolute;left:79px;top:14px;bottom:14px;width:2px;background:var(--line)}
+.tli{display:grid;grid-template-columns:62px 36px minmax(0,1fr);align-items:start;margin:8px 0}
+.tli .hs{text-align:right;line-height:1.25;padding-top:12px}
+.tli .hs b{display:block;font-size:16px;color:var(--bordo2)}
+.tli .hs span{font-size:13px;color:var(--soft)}
+.tli .hs em{display:block;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--gold)}
+.tli .hs.sh{font-size:13px;color:var(--soft);padding-top:12px}
+.tli .dot{width:16px;height:16px;border-radius:50%;margin:15px auto 0;position:relative;z-index:1;border:3px solid var(--card)}
+.tlc{background:light-dark(#f1ebe3,#3a1a1e);border-radius:16px;border-left:4px solid var(--p);overflow:hidden}
+.tlc.F{border-left-color:var(--f)}.tlc.N{border-left-color:var(--n)}.tlc.C{border-left-color:#5f7a5a}
+.tlc.now{box-shadow:0 0 0 2px var(--gold)}
+.tlc summary{list-style:none;cursor:pointer;padding:12px 14px;display:block}
+.tlc summary::-webkit-details-marker{display:none}
+.tlc summary b{display:block;font-weight:500;font-size:17px;overflow-wrap:anywhere}
+.tlc summary small{color:var(--soft);font-size:13px}
+.tlc .acts{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 12px}
+.tlc .acts a,.tlc .acts button{font-size:12px;font-weight:600;color:var(--bordo2);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:0 12px;min-height:36px;display:inline-flex;align-items:center;background:none}
+.livre{grid-column:3;border:1.5px dashed var(--line);border-radius:14px;padding:8px 14px;color:var(--soft);font-size:14px;margin:2px 0}
+.antigo{border:1.5px dashed var(--line);border-radius:14px;padding:12px 14px;margin-top:14px;color:var(--soft);font-size:14px}
+.antigo p{margin:6px 0 0;color:var(--ink)}
+#hjform[hidden]{display:none}
 .fluxo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.fluxo>div,.kpi2>div{background:var(--bg);border-radius:14px;padding:8px 10px}.fluxo b,.kpi2 b{font-size:15px}
 .kpi2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kpi2 small,.fluxo small{display:block;font-size:12px;color:var(--soft)}
 form.add2.fin2{grid-template-columns:minmax(0,1fr) 96px auto;margin-top:10px}
@@ -385,7 +407,8 @@ function gcalLink(k, e) {
   let dates;
   if (e.h) {
     const [hh, mm] = e.h.split(':').map(Number);
-    const end = new Date(2000, 0, 1, hh + 1, mm);
+    const [fh, fm] = (e.f || '').split(':').map(Number);
+    const end = e.f ? new Date(2000, 0, 1, fh, fm) : new Date(2000, 0, 1, hh + 1, mm);
     dates = `${d}T${pad(hh)}${pad(mm)}00/${d}T${pad(end.getHours())}${pad(end.getMinutes())}00`;
   } else {
     const n = new Date(k + 'T12:00'); n.setDate(n.getDate() + 1);
@@ -396,13 +419,39 @@ function gcalLink(k, e) {
 }
 const evLista = (k, vazio = 'Nada marcado neste dia.') => {
   const L = evsDe(k);
-  return L.length ? L.map((e, i) => `<div class="ev"><span class="tag t${e.c}">${e.c}</span><span>${e.h ? `<b class="hr">${esc(e.h)}</b> ` : ''}${esc(e.t)}<a class="gc" href="${esc(gcalLink(k, e))}" target="_blank" rel="noopener">Levar pro Google Agenda</a></span><button class="x" data-edel="${k}|${i}" aria-label="Apagar">×</button></div>`).join('') : `<div class="empty">${vazio}</div>`;
+  return L.length ? L.map((e, i) => `<div class="ev"><span class="tag t${e.c}">${e.c}</span><span>${e.h ? `<b class="hr">${esc(e.h)}${e.f ? '–' + esc(e.f) : ''}</b> ` : ''}${esc(e.t)}<a class="gc" href="${esc(gcalLink(k, e))}" target="_blank" rel="noopener">Levar pro Google Agenda</a></span><button class="x" data-edel="${k}|${i}" aria-label="Apagar">×</button></div>`).join('') : `<div class="empty">${vazio}</div>`;
 };
-const evForm = k => `<form class="add evadd" data-day="${k}"><input class="t et" name="t" placeholder="Consulta, prova, reunião…" required><input class="t hrin" name="h" type="time" aria-label="Horário (opcional)"><select name="c" aria-label="Área"><option value="P">P</option><option value="F">F</option><option value="N">N</option><option value="C">C</option></select><button class="btn">Ok</button></form>`;
+const evForm = k => `<form class="add evadd" data-day="${k}"><input class="t et" name="t" placeholder="Consulta, prova, reunião…" required><input class="t hrin" name="h" type="time" aria-label="Início (opcional)"><input class="t hrin" name="f" type="time" aria-label="Fim (opcional)"><select name="c" aria-label="Área"><option value="P">P</option><option value="F">F</option><option value="N">N</option><option value="C">C</option></select><button class="btn">Ok</button></form>`;
 const planoDia = k => `<div class="area"><span class="tag tP">P</span>${ta(`dia|${k}|P`, 'Pessoal', 2)}</div>
         <div class="area"><span class="tag tF">F</span>${ta(`dia|${k}|F`, 'Filhos', 2)}</div>
         <div class="area"><span class="tag tN">N</span>${ta(`dia|${k}|N`, 'Negócio', 2)}</div>`;
 const grataDia = k => `<div class="grata"><span class="tag" aria-hidden="true">♥</span>${ta(`dia|${k}|G`, 'Hoje sou grata por…', 1)}</div>`;
+
+const minDe = h => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
+const durTxt = m => m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ' ' + (m % 60) + 'min' : ''}` : `${m} min`;
+function meuDia(k) {
+  const L = evsDe(k).map((e, i) => ({ ...e, i }));
+  const com = L.filter(e => e.h).sort((a, b) => a.h.localeCompare(b.h)), sem = L.filter(e => !e.h);
+  const agora = new Date().getHours() * 60 + new Date().getMinutes(), hoje = k === iso(today);
+  let out = '', fimAnt = null;
+  const card = (e, hs, now) => {
+    const ini = e.h ? minDe(e.h) : 0, dur = e.h && e.f ? minDe(e.f) - ini : 0;
+    return `<div class="tli"><div class="hs ${e.h ? '' : 'sh'}">${hs}</div><span class="dot t${e.c}"></span>
+      <details class="tlc ${e.c} ${now ? 'now' : ''}"><summary><b>${esc(e.t)}</b><small>${AREA[e.c]}${dur > 0 ? ' · ' + durTxt(dur) : ''}</small></summary>
+      <div class="acts"><a href="${esc(gcalLink(k, e))}" target="_blank" rel="noopener">Levar pro Google Agenda</a><button data-edel="${k}|${e.i}">Apagar</button></div></details></div>`;
+  };
+  com.forEach(e => {
+    const ini = minDe(e.h), fim = e.f ? minDe(e.f) : ini;
+    if (fimAnt != null && ini - fimAnt >= 30) out += `<div class="tli"><span></span><span></span><div class="livre">Livre · ${durTxt(ini - fimAnt)}</div></div>`;
+    const now = hoje && agora >= ini && agora < (e.f ? fim : ini + 60);
+    out += card(e, `<b>${esc(e.h)}</b>${e.f ? `<span>${esc(e.f)}</span>` : ''}${now ? '<em>AGORA</em>' : ''}`, now);
+    fimAnt = Math.max(fimAnt ?? 0, fim);
+  });
+  sem.forEach(e => { out += card(e, 'sem<br>horário', false); });
+  const d = (D.dia || {})[k] || {}, ant = ['P', 'F', 'N'].filter(a => (d[a] || '').trim());
+  return (out ? `<div class="tl">${out}</div>` : '<p class="empty">Nada marcado para hoje.</p>')
+    + (ant.length ? `<div class="antigo">Anotado no plano antigo de hoje (passe para a agenda se quiser ver na linha do tempo):${ant.map(a => `<p><b>${a}</b> · ${esc(d[a])}</p>`).join('')}</div>` : '');
+}
 
 /* ---------- telas ---------- */
 const V = {};
@@ -907,7 +956,7 @@ V.hoje = () => {
       ${f.acoes.map((a, j) => `<div class="chk ${a.ok ? 'done' : ''}"><input type="checkbox" aria-label="Feito" data-caok="${c.id}|${i}|${j}" ${a.ok ? 'checked' : ''}><span class="ptx">${esc(a.t)}</span></div>`).join('') || '<p class="hint">Sem ações nesta fase.</p>'}</div>`).join('');
   const vm = vendasMes(ym(today)), vh = vm.filter(v => v.data === k).reduce((a, v) => a + (+v.valor || 0), 0), vt = vm.reduce((a, v) => a + (+v.valor || 0), 0);
   const meta = parseFloat(get(['vendas', ym(today)]).meta) || 0;
-  return `<div class="card"><h3>Agenda de hoje</h3>${evLista(k, 'Nada marcado para hoje.')}${evForm(k)}</div>
+  return `<div class="card"><div class="hh"><h3>Meu dia</h3><a href="#hoje" id="hjadd">+ Adicionar</a></div><div id="hjform" hidden>${evForm(k)}</div>${meuDia(k)}</div>
     ${hojeCard()}
     <div class="card"><h3>Gratidão</h3>${grataDia(k)}</div>
     ${cardapioHoje()}
@@ -916,6 +965,7 @@ V.hoje = () => {
     <a class="card vresumo" href="#vendas"><span><small>Vendas hoje</small><b>${brl(vh)}</b></span><span><small>No mês</small><b>${brl(vt)}</b>${meta ? `<small>${Math.min(100, Math.round(vt / meta * 100))}% da meta</small>` : ''}</span></a>`;
 };
 document.addEventListener('click', e => {
+  if (e.target.closest('#hjadd')) { e.preventDefault(); const f = document.getElementById('hjform'); f.hidden = !f.hidden; if (!f.hidden) f.querySelector('input').focus(); return; }
   if (e.target.closest('#goday')) { month = new Date(today.getFullYear(), today.getMonth(), 1); selDay = iso(today); }
 });
 document.addEventListener('change', e => {
@@ -963,7 +1013,7 @@ $('#view').addEventListener('submit', e => {
   e.preventDefault();
   if (e.target.classList.contains('evadd')) {
     const f = e.target, k = f.dataset.day, t = f.t.value.trim(); if (!t) return;
-    const ev = get(['ev', k.slice(0, 7)]); (ev[k] ||= []).push({ t, c: f.c.value, h: f.h.value || '' }); ev[k].sort((a, b) => (a.h || '99').localeCompare(b.h || '99')); save(); render();
+    const ev = get(['ev', k.slice(0, 7)]); (ev[k] ||= []).push({ t, c: f.c.value, h: f.h.value || '', f: (f.f && f.h.value && f.f.value > f.h.value) ? f.f.value : '' }); ev[k].sort((a, b) => (a.h || '99').localeCompare(b.h || '99')); save(); render();
   }
   if (e.target.id === 'fadd') {
     const L = (D.fin ||= {})[ym(month)] ||= [];
