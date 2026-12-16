@@ -731,7 +731,7 @@ document.addEventListener('click', e => {
 const MAIS = [['casa','Casa'],['filhos','Meus filhos'],['habitos','Rastreador de hábitos'],['cuidado','Autocuidado e gratidão'],['financeiro','Financeiro do negócio'],['metas','Metas do ano'],['ideias','Ideias']];
 V.mais = () => {
   setHead('Mais', 'Seus outros espaços', null);
-  return `<div class="menu">${MAIS.map(([k, n]) => `<a href="#${k}">${ico(k)}${n}<i>›</i></a>`).join('')}<a href="#" id="sair">${ico('sair')}Sair<i>›</i></a></div>`;
+  return `<div class="card"><h3>Seu nome</h3><p class="hint">É assim que o app te chama lá em cima.</p>${inp('nome', 'Como você quer ser chamada?')}</div><div class="menu">${MAIS.map(([k, n]) => `<a href="#${k}">${ico(k)}${n}<i>›</i></a>`).join('')}<a href="#" id="sair">${ico('sair')}Sair<i>›</i></a></div>`;
 };
 
 V.cuidado = () => {
@@ -956,7 +956,7 @@ V.hoje = () => {
       ${f.acoes.map((a, j) => `<div class="chk ${a.ok ? 'done' : ''}"><input type="checkbox" aria-label="Feito" data-caok="${c.id}|${i}|${j}" ${a.ok ? 'checked' : ''}><span class="ptx">${esc(a.t)}</span></div>`).join('') || '<p class="hint">Sem ações nesta fase.</p>'}</div>`).join('');
   const vm = vendasMes(ym(today)), vh = vm.filter(v => v.data === k).reduce((a, v) => a + (+v.valor || 0), 0), vt = vm.reduce((a, v) => a + (+v.valor || 0), 0);
   const meta = parseFloat(get(['vendas', ym(today)]).meta) || 0;
-  return `<div class="card"><div class="hh"><h3>Meu dia</h3><a href="#hoje" id="hjadd">+ Adicionar</a></div><div id="hjform" hidden>${evForm(k)}</div>${meuDia(k)}</div>
+  return `${(D.nome || '').trim() ? '' : `<form class="card" id="nomeform"><h3>Como você quer ser chamada?</h3><div class="ladd"><input class="t" name="n" placeholder="Seu nome" required autocomplete="given-name"><button class="btn">Ok</button></div></form>`}<div class="card"><div class="hh"><h3>Meu dia</h3><a href="#hoje" id="hjadd">+ Adicionar</a></div><div id="hjform" hidden>${evForm(k)}</div>${meuDia(k)}</div>
     ${hojeCard()}
     <div class="card"><h3>Gratidão</h3>${grataDia(k)}</div>
     ${cardapioHoje()}
@@ -964,6 +964,13 @@ V.hoje = () => {
     ${campHtml ? `<div class="card"><h3>Campanha em andamento</h3>${campHtml}</div>` : ''}
     <a class="card vresumo" href="#vendas"><span><small>Vendas hoje</small><b>${brl(vh)}</b></span><span><small>No mês</small><b>${brl(vt)}</b>${meta ? `<small>${Math.min(100, Math.round(vt / meta * 100))}% da meta</small>` : ''}</span></a>`;
 };
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'nomeform') return;
+  e.preventDefault();
+  const n = e.target.n.value.trim(); if (!n) return;
+  D.nome = n; save(); saudacao(); render();
+});
+document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.k === 'nome') saudacao(); });
 document.addEventListener('click', e => {
   if (e.target.closest('#hjadd')) { e.preventDefault(); const f = document.getElementById('hjform'); f.hidden = !f.hidden; if (!f.hidden) f.querySelector('input').focus(); return; }
   if (e.target.closest('#goday')) { month = new Date(today.getFullYear(), today.getMonth(), 1); selDay = iso(today); }
@@ -1058,7 +1065,11 @@ async function enter(user) {
 function show() {
   const logged = !!USER;
   $('#login').hidden = logged; $('#app').hidden = !logged;
-  if (logged) { $('#hi').textContent = 'Olá!'; route(); }
+  if (logged) { saudacao(); route(); }
+}
+function saudacao() {
+  const n = (D.nome || '').trim();
+  $('#hi').textContent = n ? `Olá, ${n}!` : 'Olá!';
 }
 window.addEventListener('hashchange', () => { if (USER) route(); });
 SB.auth.getSession().then(({ data }) => { if (data.session) enter(data.session.user); else show(); });
